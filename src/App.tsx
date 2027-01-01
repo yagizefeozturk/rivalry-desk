@@ -799,7 +799,7 @@ function App() {
 
       <header className="topbar">
         <a className="brand" href="#arena" aria-label="Tarihi Finaller ana sayfa">
-          <span className="brand-mark">TF</span>
+          <span className="brand-mark" aria-hidden="true"><Trophy size={16} /></span>
           <span className="brand-name">TARİHİ <b>FİNALLER</b></span>
         </a>
         <nav className={`main-nav ${menuOpen ? 'nav-open' : ''}`} aria-label="Ana menü">
@@ -1021,7 +1021,7 @@ function App() {
         </section>}
       </main>
 
-      <footer className="site-footer"><a className="footer-brand" href="#arena"><span className="brand-mark">TF</span><span>TARİHİ FİNALLER</span></a><div className="footer-center"><span>CEKİRGEYAGIZ</span><Swords size={13} /><span>MURATSPSP</span></div><div className="footer-meta"><span>2025 – 2027</span><span>2025 — 2027</span></div></footer>
+      <footer className="site-footer"><a className="footer-brand" href="#arena"><span className="brand-mark" aria-hidden="true"><Trophy size={16} /></span><span>TARİHİ FİNALLER</span></a><div className="footer-center"><span>CEKİRGEYAGIZ</span><Swords size={13} /><span>MURATSPSP</span></div><div className="footer-meta"><span>2025 — 2027</span></div></footer>
 
       <AnimatePresence>
         {modal === 'news-edit' && userRole && <Modal onClose={() => setModal(null)} size="wide">
