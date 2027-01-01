@@ -1138,3 +1138,5 @@ a { color: inherit; text-decoration: none; }
 }
 
 .arena-pillars, .season-note { display: none !important; }
+
+.match-modal-header .close-button { display: none !important; }
