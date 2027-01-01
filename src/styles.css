@@ -1629,3 +1629,44 @@ a { color: inherit; text-decoration: none; }
   gap: 8px;
   flex-wrap: wrap;
 }
+
+/* === Topa Sahip Olma kart hizalama & boşluk düzeltmesi === */
+.possession-card {
+  min-height: 0 !important;
+  height: auto !important;
+}
+.possession-body {
+  padding: 20px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.possession-body .possession-values {
+  margin-bottom: 0;
+  align-items: baseline;
+}
+.possession-values b {
+  font-size: clamp(28px, 4.2vw, 38px);
+  font-weight: 800;
+  line-height: 1;
+}
+.possession-values small {
+  font-size: 13px;
+  font-weight: 600;
+  opacity: .85;
+}
+.possession-bar {
+  height: 16px;
+  border-radius: 999px;
+  gap: 3px;
+  background: rgba(255, 255, 255, .07);
+}
+.possession-inline {
+  padding: 16px 18px;
+}
+.possession-inline .possession-values {
+  margin-bottom: 12px;
+}
+.possession-card .metric-head-index {
+  white-space: nowrap;
+}
