@@ -1486,3 +1486,68 @@ a { color: inherit; text-decoration: none; }
   border-color: rgba(255, 255, 255, .12) !important;
   background: #060807 !important;
 }
+
+/* === Maç Öncesi İlk 11 Kadroları === */
+.lineup-editor-grid,
+.match-lineups-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.lineup-upload-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, .1);
+  background: rgba(255, 255, 255, .02);
+}
+.lineup-upload-box > span {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+.lineup-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.lineup-preview img,
+.match-lineup-card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, .1);
+}
+.match-lineups {
+  margin: 14px 0 18px;
+}
+.match-lineups-head {
+  font-size: 11px;
+  letter-spacing: .12em;
+  color: rgba(255, 255, 255, .6);
+  margin-bottom: 10px;
+}
+.match-lineup-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-decoration: none;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, .1);
+  background: rgba(255, 255, 255, .025);
+}
+.match-lineup-card span {
+  font-size: 12px;
+  font-weight: 700;
+}
+@media (max-width: 640px) {
+  .lineup-editor-grid,
+  .match-lineups-grid {
+    grid-template-columns: 1fr;
+  }
+}
