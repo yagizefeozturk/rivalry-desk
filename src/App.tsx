@@ -915,7 +915,7 @@ function App() {
         </section>
 
         <section className="section-wrap seasons-section" id="sezonlar">
-          <SectionHeading number="01" title="ŞAMPİYONLAR" subtitle="ŞAMPİYONLUKLAR" />
+          <SectionHeading number="01" title="ŞAMPİYONLUKLAR" subtitle="2025 & 2026 SEZONLARI" />
           <div className="champion-grid">
             <motion.button className="champion-card champion-2025" onClick={() => setModal('season-2025')} whileHover={{ y: -5 }}>
               <span className="season-watermark" aria-hidden="true">25</span>
