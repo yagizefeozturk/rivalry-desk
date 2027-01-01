@@ -277,6 +277,7 @@ function App() {
   const [selectedSquad, setSelectedSquad] = useState<Squad>(fallbackSquads[0])
   const [squadDraft, setSquadDraft] = useState<Squad>(fallbackSquads[0])
   const [matchForm, setMatchForm] = useState<MatchForm>(emptyMatchForm())
+  const [bulkText, setBulkText] = useState('')
   const [eventForm, setEventForm] = useState<EventForm>({ minute_raw: '', team: 'y', event_type: 'goal', player_name: '', assist_name: '', note: '' })
   const [eventDrafts, setEventDrafts] = useState<EventRecord[]>([])
   const [newsDraft, setNewsDraft] = useState<NewsDraft>(emptyNewsDraft())
@@ -490,6 +491,7 @@ function App() {
   function openCreateMatch() {
     const nextFinal = upcoming2027Finals.find((f) => !dbMatches.some((m) => m.season_year === 2027 && (m.title.toLocaleLowerCase('tr-TR').trim() === f.title.toLocaleLowerCase('tr-TR').trim() || m.match_date.slice(0, 10) === f.match_date))) ?? upcoming2027Finals[0]
     setMatchForm({ ...emptyMatchForm(nextFinal.match_number), season_year: '2027', match_number: String(nextFinal.match_number), title: nextFinal.title, match_date: nextFinal.match_date })
+    setBulkText('')
     setEventDrafts([])
     setEventForm({ minute_raw: '', team: 'y', event_type: 'goal', player_name: '', assist_name: '', note: '' })
     setModal('match')
@@ -781,6 +783,56 @@ function App() {
     finally { setBusy(false) }
   }
 
+  async function fillFromMatchText() {
+    const raw = bulkText.trim()
+    if (!raw) { notify('Önce maç metnini yapıştır.'); return }
+    if (!supabase || !user || userRole !== 'admin') { notify('AI ayrıştırma için yönetici hesabıyla giriş yap.'); return }
+    setBusy(true)
+    try {
+      const { data, error } = await supabase.functions.invoke('parse-match', { body: { text: raw } })
+      if (error) throw new Error(error.message || 'AI bağlantısı kurulamadı.')
+      if (data?.error) throw new Error(String(data.error))
+
+      const rawEvents = Array.isArray(data?.events) ? data.events : []
+      const allowedTypes: EventType[] = ['goal', 'penalty_goal', 'own_goal', 'penalty_miss', 'yellow_card', 'red_card']
+      const parsedEvents: EventRecord[] = rawEvents.map((ev: Record<string, unknown>, idx: number) => {
+        const minuteRaw = String(ev.minute_raw ?? '').trim() || "1'"
+        const team: Team = ev.team === 'm' ? 'm' : 'y'
+        const eventType: EventType = allowedTypes.includes(ev.event_type as EventType) ? (ev.event_type as EventType) : 'goal'
+        const playerName = String(ev.player_name ?? '').trim() || 'Bilinmeyen Oyuncu'
+        const assistName = ev.assist_name ? String(ev.assist_name).trim() || null : null
+        const note = ev.note ? String(ev.note).trim() || null : null
+        return {
+          id: `draft-${Date.now()}-${idx}-${Math.random().toString(16).slice(2)}`,
+          minute_raw: minuteRaw,
+          minute_sort: minuteValue(minuteRaw),
+          team,
+          event_type: eventType,
+          player_name: playerName,
+          assist_name: assistName,
+          note,
+        }
+      }).sort((a: EventRecord, b: EventRecord) => a.minute_sort - b.minute_sort)
+
+      if (parsedEvents.length > 0) setEventDrafts(parsedEvents)
+      setMatchForm((prev) => ({
+        ...prev,
+        score_y: data?.score_y != null ? String(data.score_y) : prev.score_y,
+        score_m: data?.score_m != null ? String(data.score_m) : prev.score_m,
+        passes_y: data?.passes_y != null ? String(data.passes_y) : prev.passes_y,
+        passes_m: data?.passes_m != null ? String(data.passes_m) : prev.passes_m,
+        decided_by: data?.decided_by ? String(data.decided_by) : prev.decided_by,
+      }))
+      const scoreInfo = data?.score_y != null && data?.score_m != null ? `${data.score_y}-${data.score_m} skor` : ''
+      const evInfo = parsedEvents.length ? `${parsedEvents.length} olay` : ''
+      notify(`AI aktardı: ${[scoreInfo, evInfo].filter(Boolean).join(', ') || 'veriler güncellendi'}. Kontrol edip kaydet.`)
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'AI ayrıştırma hatası.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
   function addEvent() {
     const minute = minuteValue(eventForm.minute_raw)
     if (!eventForm.minute_raw.trim() || minute < 1 || !eventForm.player_name.trim()) { notify('Olay için dakika ve oyuncu adı gerekli.'); return }
@@ -1068,6 +1120,14 @@ function App() {
         {modal === 'lightbox' && <Modal onClose={() => setModal(null)} size="lightbox"><div className="lightbox-header"><div><span className={`squad-team-label ${selectedSquad.team_key === 'y' ? 'y-text' : 'm-text'}`}>{selectedSquad.display_name}</span><b>{selectedSquad.formation} <i>·</i> {selectedSquad.playstyle}</b></div><button className="close-button" onClick={() => setModal(null)} aria-label="Kapat"><X size={19} /></button></div><img className="lightbox-image" src={squadImage(selectedSquad)} alt={`${selectedSquad.display_name} kadro büyük görünüm`} /></Modal>}
         {modal === 'squad' && <Modal onClose={() => setModal(null)} size="small"><div className="modal-eyebrow"><Flag size={14} /> KADRO AYARLARI</div><h2 className="modal-title">KADRO DÜZENLE</h2><form className="auth-form" onSubmit={saveSquad}><label>TAKIM<input value={squadDraft.display_name} onChange={(e) => setSquadDraft({ ...squadDraft, display_name: e.target.value })} required /></label><div className="form-two"><label>DİZİLİŞ<input value={squadDraft.formation} onChange={(e) => setSquadDraft({ ...squadDraft, formation: e.target.value })} required /></label><label>OYUN PLANI<input value={squadDraft.playstyle} onChange={(e) => setSquadDraft({ ...squadDraft, playstyle: e.target.value })} required /></label></div><label>GÖRSEL URL<input value={squadDraft.image_url} onChange={(e) => setSquadDraft({ ...squadDraft, image_url: e.target.value })} /></label><label className="upload-control"><span><Upload size={15} /> Supabase Storage’dan görsel yükle</span><input type="file" accept="image/*" onChange={(e) => void uploadSquadImage(e.target.files?.[0])} /></label><button className="button-primary full-button" disabled={busy}>KADROYU KAYDET <Check size={15} /></button></form></Modal>}
         {modal === 'match' && <Modal onClose={() => setModal(null)} size="wide"><div className="match-modal-header"><div><div className="modal-eyebrow"><Goal size={14} /> MAÇ GİRİŞİ</div><h2 className="modal-title">{matchForm.id ? 'MAÇ DÜZENLE' : 'YENİ MAÇ'}</h2></div><button className="close-button" onClick={() => setModal(null)} aria-label="Kapat"><X size={19} /></button></div><form onSubmit={(e) => void saveMatch(e)} className="match-editor-form">
+          <div className="bulk-import-box">
+            <div className="bulk-import-head"><span>AI İLE MAÇ DOLDUR (GROQ 120B)</span><small>Skor, dakika, golcü, asist ve açıklama otomatik ayrıştırılır</small></div>
+            <textarea rows={4} value={bulkText} onChange={(e) => setBulkText(e.target.value)} placeholder={"cekirgeyagiz - muratspsp (7–2)\n1. 30' (05:16) · cekirgeyagiz — #9 Gabriel Batistuta | Asist: #24 Alex\n   Gol açıklaması..."} />
+            <div className="bulk-import-actions">
+              <button type="button" className="button-primary" disabled={busy} onClick={() => void fillFromMatchText()}><Zap size={14} /> {busy ? "AI OKUYOR…" : "AI İLE DOLDUR"}</button>
+              {bulkText && <button type="button" className="button-outline" onClick={() => setBulkText('')}>Temizle</button>}
+            </div>
+          </div>
           <div className="editor-section-label"><span>01</span> MAÇ BİLGİSİ <i /></div>
           <div className="editor-grid"><label>FİNAL SEÇ<select value={upcoming2027Finals.some((f) => f.title === matchForm.title) ? matchForm.title : '__custom__'} onChange={(e) => { const val = e.target.value; if (val === '__custom__') { setMatchForm({ ...matchForm, id: undefined, title: '' }); setEventDrafts([]); return } const picked = upcoming2027Finals.find((f) => f.title === val); if (!picked) return; const existing = dbMatches.find((m) => m.season_year === 2027 && (m.title.toLocaleLowerCase('tr-TR').trim() === picked.title.toLocaleLowerCase('tr-TR').trim() || m.match_date.slice(0, 10) === picked.match_date)); if (existing) { openEditMatch(existing); notify('Bu final zaten kayıtlı, düzenleme açıldı.'); return } setMatchForm({ ...matchForm, id: undefined, season_year: '2027', match_number: String(picked.match_number), title: picked.title, match_date: picked.match_date }); setEventDrafts([]) }}>{upcoming2027Finals.map((f) => { const exists = dbMatches.some((m) => m.season_year === 2027 && (m.title.toLocaleLowerCase('tr-TR').trim() === f.title.toLocaleLowerCase('tr-TR').trim() || m.match_date.slice(0, 10) === f.match_date)); return <option key={f.id} value={f.title}>{String(f.match_number).padStart(2, '0')} · {f.title}{exists ? ' (kayıtlı)' : ''}</option> })}<option value="__custom__">Özel / başka final…</option></select></label>{!upcoming2027Finals.some((f) => f.title === matchForm.title) && <label>ÖZEL FİNAL ADI<input value={matchForm.title} onChange={(e) => setMatchForm({ ...matchForm, title: e.target.value })} placeholder="Final adı" required /></label>}<label>TARİH<input type="date" value={matchForm.match_date} onChange={(e) => setMatchForm({ ...matchForm, match_date: e.target.value })} required /></label><label>SEZON<input type="number" min="2025" max="2100" value={matchForm.season_year} onChange={(e) => setMatchForm({ ...matchForm, season_year: e.target.value })} required /></label><label>MAÇ NO<input type="number" min="1" value={matchForm.match_number} onChange={(e) => setMatchForm({ ...matchForm, match_number: e.target.value })} required /></label><label>CEKİRGEYAGIZ<input type="number" min="0" value={matchForm.score_y} onChange={(e) => setMatchForm({ ...matchForm, score_y: e.target.value })} placeholder="—" /></label><label>MURATSPSP<input type="number" min="0" value={matchForm.score_m} onChange={(e) => setMatchForm({ ...matchForm, score_m: e.target.value })} placeholder="—" /></label><label>CEKİRGEYAGIZ PAS<input type="number" min="0" value={matchForm.passes_y} onChange={(e) => setMatchForm({ ...matchForm, passes_y: e.target.value })} placeholder="İsteğe bağlı" /></label><label>MURATSPSP PAS<input type="number" min="0" value={matchForm.passes_m} onChange={(e) => setMatchForm({ ...matchForm, passes_m: e.target.value })} placeholder="İsteğe bağlı" /></label><label>KARAR TÜRÜ<select value={matchForm.decided_by} onChange={(e) => setMatchForm({ ...matchForm, decided_by: e.target.value })}><option value="regular">Normal süre</option><option value="extra_time">Uzatma</option><option value="penalties">Penaltılar</option><option value="cancelled">Maç kapandı / iptal</option></select></label>{matchForm.decided_by === 'penalties' && <label>PENALTI KAZANANI<select value={matchForm.winner_override} onChange={(e) => setMatchForm({ ...matchForm, winner_override: e.target.value as '' | 'y' | 'm' | 'draw' })}><option value="">Skora göre otomatik</option><option value="y">cekirgeyagiz</option><option value="m">muratspsp</option></select></label>}<label>NOT<input value={matchForm.note} onChange={(e) => setMatchForm({ ...matchForm, note: e.target.value })} placeholder="İsteğe bağlı" /></label></div>
           {(() => { const py = matchForm.passes_y === '' ? null : Number(matchForm.passes_y); const pm = matchForm.passes_m === '' ? null : Number(matchForm.passes_m); const preview = calcPossession(py, pm); return preview ? <div className="possession-preview"><span>TOPA SAHİP OLMA ÖNİZLEME</span><b><em className="y-text">%{preview.y} cekirgeyagiz</em> — <em className="m-text">%{preview.m} muratspsp</em></b></div> : null })()}
