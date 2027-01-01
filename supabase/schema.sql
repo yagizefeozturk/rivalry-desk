@@ -20,6 +20,8 @@ create table if not exists public.matches (
   match_date date not null,
   score_y integer check (score_y is null or score_y >= 0),
   score_m integer check (score_m is null or score_m >= 0),
+  passes_y integer check (passes_y is null or passes_y >= 0),
+  passes_m integer check (passes_m is null or passes_m >= 0),
   winner text check (winner is null or winner in ('y', 'm', 'draw')),
   decided_by text check (decided_by is null or decided_by in ('regular', 'extra_time', 'penalties', 'cancelled')),
   is_legacy boolean not null default false,
