@@ -1416,3 +1416,73 @@ a { color: inherit; text-decoration: none; }
     grid-template-columns: repeat(4, 1fr);
   }
 }
+
+/* === Natural / Editorial Football Desk Polish === */
+.pulse-dot,
+.live-tab-dot,
+.upcoming-dot {
+  animation: none !important;
+  box-shadow: none !important;
+}
+.hero-glow,
+.ambient-glow,
+.grid-overlay,
+.season-watermark {
+  opacity: .22 !important;
+}
+.season-watermark {
+  display: none !important;
+}
+.champion-card,
+.squad-card,
+.metric-card,
+.upcoming-hero,
+.upcoming-row,
+.spotlight-card {
+  border-radius: 12px !important;
+  box-shadow: none !important;
+}
+.champion-card:hover,
+.squad-card:hover,
+.metric-card:hover,
+.upcoming-row[role="button"]:hover {
+  transform: none !important;
+  border-color: rgba(232, 196, 116, .34) !important;
+}
+.modal-panel {
+  border-radius: 14px !important;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, .68) !important;
+}
+.modal-title em {
+  font-style: normal;
+  color: inherit;
+}
+.modal-eyebrow {
+  letter-spacing: .12em;
+  opacity: .72;
+}
+.stats-empty-banner {
+  border-radius: 12px !important;
+  background: rgba(255, 255, 255, .025) !important;
+  border-color: rgba(255, 255, 255, .1) !important;
+}
+.empty-emblem {
+  border-radius: 10px !important;
+  background: rgba(232, 196, 116, .08) !important;
+  border: 1px solid rgba(232, 196, 116, .22) !important;
+  color: #e8c474 !important;
+  box-shadow: none !important;
+}
+.upcoming-hero {
+  background: #0b0e0d !important;
+  border: 1px solid rgba(232, 196, 116, .24) !important;
+}
+.upcoming-pill,
+.upcoming-badge {
+  border-radius: 6px !important;
+}
+.countdown-box {
+  border-radius: 10px !important;
+  border-color: rgba(255, 255, 255, .12) !important;
+  background: #060807 !important;
+}
