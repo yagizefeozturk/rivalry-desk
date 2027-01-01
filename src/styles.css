@@ -1096,3 +1096,43 @@ a { color: inherit; text-decoration: none; }
 .nx-photo { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; margin-bottom: 8px; }
 .nx-lead .nx-photo { max-height: 420px; }
 .nx-photo-full { height: auto; aspect-ratio: auto; max-height: 70vh; object-fit: contain; }
+/* === VS Kalkanı Kesin Düzeltme (Tüm Ekranlar) === */
+.versus-shield {
+  width: clamp(68px, 14vw, 96px) !important;
+  height: clamp(68px, 14vw, 96px) !important;
+  scale: 1 !important;
+  padding: 0 !important;
+  display: grid !important;
+  place-items: center !important;
+  box-sizing: border-box !important;
+}
+.versus-shield::before { inset: clamp(-14px, -2.5vw, -20px) !important; }
+.versus-shield::after { inset: clamp(-7px, -1.2vw, -10px) !important; }
+.shield-inner {
+  width: 100% !important;
+  height: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-direction: column !important;
+  gap: 1px !important;
+  line-height: 1 !important;
+  text-align: center !important;
+}
+.shield-inner svg {
+  width: clamp(12px, 2.6vw, 18px) !important;
+  height: clamp(12px, 2.6vw, 18px) !important;
+  margin: 0 !important;
+  flex-shrink: 0 !important;
+}
+.shield-inner span {
+  font: 700 clamp(20px, 4.4vw, 32px)/0.92 var(--display) !important;
+  letter-spacing: 0.5px !important;
+  margin: 0 !important;
+}
+.shield-inner small {
+  font: 700 clamp(6px, 1.3vw, 8px)/1 var(--cond) !important;
+  letter-spacing: 1.4px !important;
+  margin: 1px 0 0 !important;
+  color: rgba(232, 196, 116, .82) !important;
+}
