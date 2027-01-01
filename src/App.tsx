@@ -8,6 +8,7 @@ import {
 } from 'lucide-react'
 import { supabase, supabaseConfigMessage } from './lib/supabase'
 import { legacy2026Events, legacy2026Matches } from './data/legacy2026'
+import { upcoming2027Finals } from './data/upcoming2027'
 
 type Team = 'y' | 'm'
 type EventType = 'goal' | 'penalty_goal' | 'own_goal' | 'penalty_miss' | 'yellow_card' | 'red_card'
@@ -286,7 +287,7 @@ function App() {
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
-  const page = hash === '#finaller' ? 'finaller' : hash === '#yonetim' && userRole === 'admin' ? 'yonetim' : 'home'
+  const page = hash === '#finaller' ? 'finaller' : hash === '#siradaki' ? 'siradaki' : hash === '#yonetim' && userRole === 'admin' ? 'yonetim' : 'home'
   useEffect(() => {
     if (page !== 'home') window.scrollTo(0, 0)
     else if (hash.length > 1) document.getElementById(hash.slice(1))?.scrollIntoView()
@@ -807,6 +808,7 @@ function App() {
           <a className={page === 'home' && activeSection === 'sezonlar' ? 'nav-current' : ''} aria-current={activeSection === 'sezonlar' ? 'location' : undefined} href="#sezonlar" onClick={() => setMenuOpen(false)}>Sezonlar</a>
           <a className={page === 'home' && activeSection === 'kadrolar' ? 'nav-current' : ''} aria-current={activeSection === 'kadrolar' ? 'location' : undefined} href="#kadrolar" onClick={() => setMenuOpen(false)}>Kadrolar</a>
           <a className={page === 'home' && activeSection === 'istatistikler' ? 'nav-current' : ''} aria-current={activeSection === 'istatistikler' ? 'location' : undefined} href="#istatistikler" onClick={() => setMenuOpen(false)}>İstatistikler</a>
+        <a className={page === 'siradaki' ? 'nav-current' : ''} href="#siradaki">Sıradaki</a>
         <a className={page === 'finaller' ? 'nav-current' : ''} href="#finaller">Tüm Finaller</a>
               {userRole === 'admin' && <a className={page === 'yonetim' ? 'nav-current' : ''} href="#yonetim">Yönetim</a>}
             </nav>
@@ -840,6 +842,7 @@ function App() {
       </header>
 
       <main>
+        {page === 'siradaki' && <UpcomingFinalsPage matches2027={dbMatches.filter((m) => m.season_year === 2027)} onOpenMatch={(m) => { setDetailMatch(m); setModal('match-detail') }} />}
         {page === 'finaller' && <section className="section-wrap finals-page">
           <h2>TÜM FİNALLER</h2>
           <div className="finals-filter">{[0, ...finalYears].map((year) => <button key={year} className={yearFilter === year ? 'button-primary' : 'button-outline'} onClick={() => setYearFilter(year)}>{year || 'Tümü'}</button>)}</div>
@@ -1097,6 +1100,118 @@ function formatDate(value: string) {
   const [year, month, day] = value.slice(0, 10).split('-').map(Number)
   if (!year || !month || !day) return value
   return new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(year, month - 1, day))
+}
+
+
+function UpcomingFinalsPage({ matches2027, onOpenMatch }: { matches2027: MatchRecord[]; onOpenMatch: (match: MatchRecord) => void }) {
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(Date.now()), 1000)
+    return () => window.clearInterval(id)
+  }, [])
+
+  const items = useMemo(() => {
+    return upcoming2027Finals.map((final) => {
+      const normalizedTitle = final.title.toLocaleLowerCase('tr-TR').trim()
+      const matched = matches2027.find(
+        (m) => m.match_date.slice(0, 10) === final.match_date || m.title.toLocaleLowerCase('tr-TR').trim() === normalizedTitle
+      ) ?? null
+      const played = Boolean(matched && matched.score_y !== null && matched.score_m !== null)
+      const targetMs = new Date(`${final.match_date}T20:00:00+03:00`).getTime()
+      return { final, matched, played, targetMs }
+    })
+  }, [matches2027])
+
+  const nextItem = useMemo(() => {
+    const unplayedFuture = items.find((item) => !item.played && item.targetMs > now)
+    if (unplayedFuture) return unplayedFuture
+    return items.find((item) => !item.played) ?? null
+  }, [items, now])
+
+  const diff = nextItem ? Math.max(0, nextItem.targetMs - now) : 0
+  const days = Math.floor(diff / 86400000)
+  const hours = Math.floor((diff % 86400000) / 3600000)
+  const mins = Math.floor((diff % 3600000) / 60000)
+  const secs = Math.floor((diff % 60000) / 1000)
+  const playedCount = items.filter((item) => item.played).length
+
+  return (
+    <section className="section-wrap upcoming-page" id="siradaki">
+      <SectionHeading number="27" title="SIRADAKİ FİNALLER" subtitle="2027 SEZON TAKVİMİ · 11 FİNAL" />
+
+      {nextItem ? (
+        <div className="upcoming-hero">
+          <div className="upcoming-hero-top">
+            <span className="upcoming-pill"><span className="upcoming-dot" /> SIRADAKİ FİNAL</span>
+            <span className="upcoming-progress">{playedCount} / {items.length} OYNANDI</span>
+          </div>
+          <div className="upcoming-hero-main">
+            <div>
+              <h3>{nextItem.final.title}</h3>
+              <p>{nextItem.final.date_label}{nextItem.final.note ? ` · ${nextItem.final.note}` : ''}</p>
+              <div className="upcoming-vs">
+                <span className="y-text">cekirgeyagiz</span>
+                <Swords size={14} />
+                <span className="m-text">muratspsp</span>
+              </div>
+            </div>
+            <div className="countdown-grid" aria-label="Sıradaki finale geri sayım">
+              <div className="countdown-box"><b>{String(days).padStart(2, '0')}</b><small>GÜN</small></div>
+              <div className="countdown-box"><b>{String(hours).padStart(2, '0')}</b><small>SAAT</small></div>
+              <div className="countdown-box"><b>{String(mins).padStart(2, '0')}</b><small>DAK</small></div>
+              <div className="countdown-box"><b>{String(secs).padStart(2, '0')}</b><small>SN</small></div>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="upcoming-hero">
+          <div className="upcoming-hero-top">
+            <span className="upcoming-pill"><Check size={13} /> SEZON TAMAMLANDI</span>
+            <span className="upcoming-progress">{playedCount} / {items.length} OYNANDI</span>
+          </div>
+          <h3>2027 takvimindeki tüm finaller oynandı.</h3>
+        </div>
+      )}
+
+      <div className="upcoming-list">
+        {items.map(({ final, matched, played }) => {
+          const isNext = nextItem?.final.id === final.id
+          return (
+            <div
+              key={final.id}
+              className={`upcoming-row ${isNext ? 'is-next' : ''} ${played ? 'is-played' : ''}`}
+              role={matched ? 'button' : undefined}
+              tabIndex={matched ? 0 : undefined}
+              onClick={matched ? () => onOpenMatch(matched) : undefined}
+              onKeyDown={matched ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpenMatch(matched) } } : undefined}
+            >
+              <span className="upcoming-num">{String(final.match_number).padStart(2, '0')}</span>
+              <div className="upcoming-info">
+                <b>{final.title}</b>
+                <span>{final.date_label}{final.note ? ` · ${final.note}` : ''}</span>
+              </div>
+              <div className="upcoming-status">
+                {played && matched ? (
+                  <>
+                    <strong className="mono">{matched.score_y} : {matched.score_m}</strong>
+                    <span className="upcoming-badge played">OYNANDI</span>
+                  </>
+                ) : isNext ? (
+                  <span className="upcoming-badge next">SIRADAKİ</span>
+                ) : (
+                  <span className="upcoming-badge">YAKLAŞIYOR</span>
+                )}
+              </div>
+            </div>
+          )
+        })}
+      </div>
+
+      <div className="stats-footnote">
+        <span className="footnote-star">✳</span> Ramazan Bayramı (9–11 Mart) ve Kurban Bayramı (16–19 Mayıs) tarihleri 2027 Diyanet takvimine göre güncellendi. Yönetimden skor girildikçe finaller otomatik olarak “Oynandı” durumuna geçer.
+      </div>
+    </section>
+  )
 }
 
 export default App

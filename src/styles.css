@@ -1233,3 +1233,186 @@ a { color: inherit; text-decoration: none; }
 .possession-preview em {
   font-style: normal;
 }
+
+/* === Sıradaki Finaller (#siradaki) === */
+.upcoming-page {
+  padding-top: clamp(92px, 11vw, 124px);
+  padding-bottom: 64px;
+}
+.upcoming-hero {
+  margin-bottom: 24px;
+  padding: clamp(18px, 3vw, 28px);
+  border-radius: 20px;
+  border: 1px solid rgba(232, 196, 116, .35);
+  background:
+    radial-gradient(circle at top left, rgba(16, 232, 152, .12), transparent 46%),
+    radial-gradient(circle at bottom right, rgba(245, 184, 65, .12), transparent 48%),
+    rgba(10, 14, 12, .92);
+}
+.upcoming-hero-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.upcoming-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(16, 232, 152, .35);
+  background: rgba(16, 232, 152, .08);
+  color: #10e898;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .12em;
+}
+.upcoming-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #10e898;
+  box-shadow: 0 0 10px #10e898;
+}
+.upcoming-progress {
+  font-size: 11px;
+  letter-spacing: .14em;
+  color: rgba(255, 255, 255, .62);
+}
+.upcoming-hero-main {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+.upcoming-hero-main h3 {
+  margin: 0 0 6px;
+  font-size: clamp(22px, 3.6vw, 34px);
+  line-height: 1.08;
+}
+.upcoming-hero-main p {
+  margin: 0 0 14px;
+  color: rgba(255, 255, 255, .72);
+  font-size: 14px;
+}
+.upcoming-vs {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+.countdown-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(58px, 76px));
+  gap: 10px;
+}
+.countdown-box {
+  padding: 12px 8px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, .1);
+  background: rgba(6, 8, 7, .8);
+  text-align: center;
+}
+.countdown-box b {
+  display: block;
+  font-size: clamp(20px, 3vw, 28px);
+  line-height: 1;
+  color: #f5b841;
+}
+.countdown-box small {
+  display: block;
+  margin-top: 6px;
+  font-size: 10px;
+  letter-spacing: .14em;
+  color: rgba(255, 255, 255, .58);
+}
+.upcoming-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.upcoming-row {
+  display: grid;
+  grid-template-columns: 42px 1fr auto;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, .08);
+  background: rgba(255, 255, 255, .025);
+  transition: border-color .2s, background .2s, transform .2s;
+}
+.upcoming-row[role="button"] {
+  cursor: pointer;
+}
+.upcoming-row[role="button"]:hover {
+  border-color: rgba(232, 196, 116, .35);
+  transform: translateY(-1px);
+}
+.upcoming-row.is-next {
+  border-color: rgba(16, 232, 152, .45);
+  background: rgba(16, 232, 152, .055);
+}
+.upcoming-row.is-played {
+  opacity: .84;
+}
+.upcoming-num {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  color: rgba(232, 196, 116, .85);
+}
+.upcoming-info b {
+  display: block;
+  font-size: 15px;
+  margin-bottom: 3px;
+}
+.upcoming-info span {
+  display: block;
+  font-size: 12px;
+  color: rgba(255, 255, 255, .6);
+}
+.upcoming-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.upcoming-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  border: 1px solid rgba(255, 255, 255, .14);
+  color: rgba(255, 255, 255, .65);
+}
+.upcoming-badge.next {
+  border-color: rgba(16, 232, 152, .45);
+  background: rgba(16, 232, 152, .12);
+  color: #10e898;
+}
+.upcoming-badge.played {
+  border-color: rgba(245, 184, 65, .45);
+  background: rgba(245, 184, 65, .12);
+  color: #f5b841;
+}
+@media (max-width: 640px) {
+  .upcoming-row {
+    grid-template-columns: 32px 1fr;
+  }
+  .upcoming-status {
+    grid-column: 2;
+  }
+  .countdown-grid {
+    width: 100%;
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
