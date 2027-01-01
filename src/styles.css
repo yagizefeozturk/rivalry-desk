@@ -368,7 +368,7 @@ a { color: inherit; text-decoration: none; }
 .offline-auth b { color: var(--gold); font: 500 11px var(--mono); }
 .offline-auth span { margin-top: 7px; color: #6d7890; font: 700 8px var(--cond); letter-spacing: 1.5px; }
 .modal-champion-strip { display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 12px; margin-bottom: 20px; padding: 14px; border: 1px solid rgba(232,196,116,.16); border-radius: 3px; background: linear-gradient(90deg, rgba(232,196,116,.075), rgba(9,12,23,.65)); }
-.modal-champion-strip span { color: #AA8A73; font: 800 8px var(--cond); letter-spacing: 1.5px; }
+.modal-champion-strip > span { color: #AA8A73; font: 800 8px var(--cond); letter-spacing: 1.5px; }
 .modal-champion-strip b { color: #f4f4f3; font: 24px var(--display); }
 .modal-champion-strip small { color: #AA8A73; font: 700 7px var(--cond); letter-spacing: .9px; }
 .modal-champion-strip strong { color: var(--gold); font: 600 12px var(--mono); white-space: nowrap; }
@@ -576,7 +576,7 @@ a { color: inherit; text-decoration: none; }
   .modal-title { padding-right: 20px; font-size: 42px; }
   .modal-close { top: 12px; right: 12px; width: 30px; height: 30px; }
   .modal-champion-strip { grid-template-columns: auto 1fr auto; gap: 6px; padding: 10px; }
-  .modal-champion-strip span { grid-column: 1; }
+  .modal-champion-strip > span { grid-column: 1; }
   .modal-champion-strip b { grid-column: 2; font-size: 20px; }
   .modal-champion-strip small { grid-column: 1 / 3; grid-row: 2; }
   .modal-champion-strip strong { grid-column: 3; grid-row: 1 / 3; font-size: 10px; }
@@ -590,7 +590,7 @@ a { color: inherit; text-decoration: none; }
   .event-form-grid { grid-template-columns: 1fr 1fr; }
   .event-form-grid label:last-child { grid-column: span 2; }
   .timeline-item { grid-template-columns: 39px 6px minmax(58px, auto) minmax(80px,1fr) 24px; gap: 5px; }
-  .timeline-assist, .timeline-note { display: none; }
+  .timeline-assist, .timeline-note { display: block; white-space: normal; }
   .timeline-type { font-size: 7px; }
   .timeline-item > b { font-size: 9px; }
   .match-editor-footer { align-items: flex-start; flex-direction: column; }
@@ -1913,5 +1913,177 @@ body {
     display: flex;
     align-items: center;
     gap: 8px;
+  }
+}
+
+/* === Maç detayı asist & açıklama görünürlüğü (mobil + masaüstü) === */
+.event-timeline {
+  max-height: none !important;
+  overflow: visible !important;
+}
+.match-editor-form .event-timeline {
+  max-height: 300px !important;
+  overflow: auto !important;
+}
+.timeline-item {
+  grid-template-columns: 46px 8px 72px minmax(0, 1fr) auto !important;
+  align-items: start !important;
+  gap: 4px 8px !important;
+  padding: 10px 12px !important;
+}
+.timeline-item > b {
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  font-size: 13px !important;
+}
+.timeline-assist,
+.timeline-note {
+  display: block !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+  grid-column: 4 / -1 !important;
+  font-size: 12px !important;
+  line-height: 1.45 !important;
+}
+.timeline-assist {
+  color: #e8c474 !important;
+  font-weight: 600 !important;
+}
+.timeline-note {
+  color: rgba(255, 255, 255, .66) !important;
+}
+.timeline-item > button {
+  grid-column: 5;
+  grid-row: 1;
+}
+
+/* === Mobile Fixes After QA (390x844 & 360x800) === */
+@media (max-width: 720px) {
+  /* Reset desktop 5-col timeline override so player names, assists & notes have full width */
+  .timeline-item {
+    grid-template-columns: 44px 8px minmax(0, 1fr) auto !important;
+    gap: 4px 8px !important;
+    padding: 10px 10px !important;
+    align-items: start !important;
+  }
+  .timeline-minute {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    font-size: 12px !important;
+  }
+  .timeline-dot {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    margin-top: 6px !important;
+  }
+  .timeline-type {
+    grid-column: 3 !important;
+    grid-row: 1 !important;
+    font-size: 10px !important;
+  }
+  .timeline-item > b {
+    grid-column: 3 / -1 !important;
+    grid-row: 2 !important;
+    font-size: 13.5px !important;
+    line-height: 1.3 !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+  }
+  .timeline-item > button {
+    grid-column: 4 !important;
+    grid-row: 1 !important;
+  }
+  .timeline-assist,
+  .timeline-note {
+    grid-column: 1 / -1 !important;
+    grid-row: auto !important;
+    font-size: 12px !important;
+    line-height: 1.45 !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+    padding-left: 2px;
+  }
+  .timeline-assist {
+    margin-top: 2px;
+  }
+
+  /* Clear conflicting grid-column/grid-row placements on modal champion/score strip */
+  .modal-champion-strip {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    gap: 6px !important;
+    padding: 13px 12px !important;
+  }
+  .modal-champion-strip > span,
+  .modal-champion-strip > b,
+  .modal-champion-strip > small,
+  .modal-champion-strip > strong {
+    grid-column: auto !important;
+    grid-row: auto !important;
+    width: auto !important;
+    max-width: 100%;
+  }
+  .modal-champion-strip > b {
+    font-size: 26px !important;
+    line-height: 1.1 !important;
+    white-space: nowrap !important;
+  }
+  .modal-champion-strip > b span,
+  .modal-champion-strip > b i {
+    font: inherit !important;
+    letter-spacing: inherit !important;
+  }
+  .modal-champion-strip > strong {
+    font-size: 12px !important;
+    white-space: nowrap !important;
+  }
+
+  /* Ensure news category + date row wraps cleanly on narrow phones */
+  .nx-meta {
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: 6px;
+  }
+}
+
+@media (max-width: 420px) {
+  /* Keep formations and playstyle labels on one line at 360px */
+  .hero-kicker {
+    font-size: 7.5px !important;
+    letter-spacing: 0.7px !important;
+    white-space: nowrap !important;
+  }
+  .hero-kicker i {
+    font-size: 8px !important;
+    margin-left: 2px !important;
+    white-space: nowrap !important;
+  }
+  .hero-team-meta {
+    font-size: 6px !important;
+    letter-spacing: 0.45px !important;
+    gap: 4px !important;
+    white-space: nowrap !important;
+  }
+  .squad-card-foot {
+    gap: 10px !important;
+    padding: 12px 13px !important;
+  }
+  .formation-label b {
+    font-size: 18px !important;
+    white-space: nowrap !important;
+  }
+  .playstyle-label b {
+    font-size: 12px !important;
+    white-space: nowrap !important;
+  }
+  .team-monogram {
+    width: 26px !important;
+    height: 26px !important;
+    font-size: 15px !important;
+    flex-shrink: 0 !important;
   }
 }
