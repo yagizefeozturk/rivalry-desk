@@ -1551,3 +1551,34 @@ a { color: inherit; text-decoration: none; }
     grid-template-columns: 1fr;
   }
 }
+
+.nx-foot-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.nx-edit-btn {
+  opacity: .78;
+}
+.nx-edit-btn:hover {
+  opacity: 1;
+}
+
+/* === Haber kategori etiketi (sarı dolu, koyu yazı) === */
+.nx-meta b {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: #f5b841 !important;
+  color: #060807 !important;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  border: none !important;
+  line-height: 1;
+  cursor: default;
+  pointer-events: none;
+}

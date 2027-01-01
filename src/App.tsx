@@ -129,6 +129,16 @@ const LEGACY_PLAYER_ALIASES: Record<string, string> = {
   'Mac Allister': 'Alexis Mac Allister',
 }
 
+const EMAIL_NICK_MAP: Record<string, string> = {
+  'veliozcan828@gmail.com': 'muratspsp',
+  'yagizefeozturk7@gmail.com': 'cekirgeyagiz',
+}
+function displayNick(email?: string) {
+  if (!email) return 'Tarihi Finaller'
+  const lower = email.toLowerCase().trim()
+  return EMAIL_NICK_MAP[lower] ?? (email.split('@')[0] || 'Tarihi Finaller')
+}
+
 function normalizePlayerName(name: string, legacy: boolean) {
   const trimmed = name.trim()
   return legacy ? (LEGACY_PLAYER_ALIASES[trimmed] ?? trimmed) : trimmed
@@ -614,10 +624,6 @@ function App() {
   }
 
   function openNews(item: NewsRecord) {
-    if (userRole === 'admin' || (userRole === 'reporter' && item.author_id === user?.id)) {
-      openEditNews(item)
-      return
-    }
     setSelectedNews(item)
     setModal('news-detail')
   }
@@ -664,7 +670,7 @@ function App() {
     setBusy(true)
     const payload = {
       author_id: editingNews?.author_id ?? user.id,
-      author_name: editingNews?.author_name ?? (user.email?.split('@')[0] || 'Tarihi Finaller'),
+      author_name: editingNews?.author_name ?? displayNick(user.email),
       title, category, excerpt, body, status,
       ...(newsDraft.image_url || editingNews?.image_url ? { image_url: newsDraft.image_url ?? null } : {}),
       published_at: status === 'published' ? (editingNews?.published_at ?? new Date().toISOString()) : null,
@@ -955,7 +961,7 @@ function App() {
                 <div className="nx-meta"><b>{item.category}</b><span>{item.status === 'draft' ? 'Taslak' : formatDate(item.published_at ?? item.updated_at)}</span></div>
                 <h3>{item.title}</h3>
                 <p>{item.excerpt}</p>
-                <div className="nx-foot"><span>{item.author_name}</span><button type="button" onClick={() => openNews(item)}>{canEdit ? 'Düzenle' : 'Devamını oku'} <ArrowRight size={14} /></button></div>
+                <div className="nx-foot"><span>{item.author_name}</span><div className="nx-foot-actions"><button type="button" onClick={() => openNews(item)}>Devamını oku <ArrowRight size={14} /></button>{canEdit && <button type="button" className="nx-edit-btn" onClick={() => openEditNews(item)}><Pencil size={13} /> Düzenle</button>}</div></div>
               </article>
             })}
           </div> : <p className="nx-empty">Henüz haber yok. İlk haber yayınlandığında burada görünecek.</p>}
@@ -1032,7 +1038,7 @@ function App() {
 
         </div>
         {page === 'yonetim' && <section className="section-wrap admin-section" id="yonetim">
-          <SectionHeading number="04" title="YÖNETİM" subtitle={`YÖNETİCİ OTURUMU · ${user?.email ?? 'ADMIN'}`} />
+          <SectionHeading number="04" title="YÖNETİM" subtitle={`YÖNETİCİ OTURUMU · ${displayNick(user?.email)}`} />
           <div className="reporter-access-card">
             <div className="reporter-access-copy"><span className="reporter-access-icon"><UserRoundPlus size={17} /></span><div><b>HABERCİ HESABI</b><p>Bu ekrandan e-posta ve ilk şifreyle yeni hesap açabilirsin. Haberci maç/kadro yönetemez; yalnızca haber yazar ve yayınlar. Mevcut hesabı da rol olarak ekleyebilirsin.</p></div></div>
             <div className="reporter-access-form"><label className="sr-only" htmlFor="reporter-email">Haberci e-posta adresi</label><input id="reporter-email" type="email" value={reporterEmail} onChange={(event) => setReporterEmail(event.target.value)} placeholder="haberci@ornek.com" autoComplete="off" /><label className="sr-only" htmlFor="reporter-password">Haberci ilk şifresi</label><input id="reporter-password" type="password" value={reporterPassword} onChange={(event) => setReporterPassword(event.target.value)} placeholder="İlk şifre · en az 10 karakter" autoComplete="new-password" minLength={10} /><button type="button" className="button-primary" onClick={() => void createReporterAccount()} disabled={busy}><UserRoundPlus size={14} /> HESAP AÇ + HABERCİ YAP</button><button type="button" className="button-outline" onClick={() => void updateReporterRole('assign_reporter_by_email')} disabled={busy}>MEVCUT HESABI HABERCİ YAP</button><button type="button" className="button-outline" onClick={() => void updateReporterRole('remove_reporter_by_email')} disabled={busy}>YETKİYİ KALDIR</button></div>
