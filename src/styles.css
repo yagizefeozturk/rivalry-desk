@@ -2338,3 +2338,106 @@ body {
     padding: 8px 4px;
   }
 }
+
+/* === 2027 Sezon İstatistikleri (Dengeli Masaüstü + Mobil Kart) === */
+.season-stats-card {
+  grid-column: 1 / -1;
+  min-height: 0 !important;
+  height: auto !important;
+}
+.season-stats-card .metric-head-index {
+  white-space: nowrap;
+}
+.season-stats-body {
+  padding: 18px 22px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.season-poss-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.season-poss-top {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 10px;
+}
+.season-poss-top > span:first-child {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  justify-self: start;
+}
+.season-poss-top > span:last-child {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  justify-self: end;
+  flex-direction: row-reverse;
+}
+.season-poss-top b {
+  font-size: clamp(22px, 3vw, 28px);
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.season-poss-top small {
+  font-size: 12px;
+  font-weight: 600;
+  opacity: .82;
+}
+.season-poss-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  color: rgba(255, 255, 255, .6);
+  text-align: center;
+  white-space: nowrap;
+}
+.season-poss-block .possession-bar {
+  height: 11px;
+  border-radius: 999px;
+  gap: 3px;
+}
+.season-sofa-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 28px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, .07);
+}
+@media (max-width: 720px) {
+  .season-stats-body {
+    padding: 15px 15px 18px;
+    gap: 15px;
+  }
+  .season-poss-top {
+    grid-template-columns: 1fr 1fr;
+    row-gap: 6px;
+  }
+  .season-poss-label {
+    grid-column: 1 / -1;
+    order: -1;
+    font-size: 10px;
+  }
+  .season-poss-top > span:first-child,
+  .season-poss-top > span:last-child {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .season-poss-top > span:last-child {
+    align-items: flex-end;
+    text-align: right;
+  }
+  .season-poss-top b {
+    font-size: 24px;
+  }
+  .season-sofa-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding-top: 12px;
+  }
+}
