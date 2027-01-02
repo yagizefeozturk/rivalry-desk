@@ -74,7 +74,7 @@ Kurallar:
 - event_type sadece şunlardan biri olabilir: "goal", "penalty_goal", "own_goal", "penalty_miss", "yellow_card", "red_card".
 - decided_by sadece şunlardan biri olabilir: "regular", "extra_time", "penalties", "cancelled" (belirtilmemişse null).
 - Olayın altında açıklama cümlesi varsa note alanına yaz; yoksa null olsun.
-- Metinde pas sayısı varsa passes_y / passes_m alanlarına tam sayı yaz; yoksa null olsun.
+- Metinde pas, şut, isabetli şut, kaleci kurtarışı, korner veya ofsayt sayıları varsa ilgili *_y / *_m alanlarına tam sayı yaz; yoksa null olsun.
 - Skor yoksa null olsun.
 
 Döndüreceğin JSON şeması:
@@ -83,6 +83,16 @@ Döndüreceğin JSON şeması:
   "score_m": number | null,
   "passes_y": number | null,
   "passes_m": number | null,
+  "shots_y": number | null,
+  "shots_m": number | null,
+  "shots_on_y": number | null,
+  "shots_on_m": number | null,
+  "saves_y": number | null,
+  "saves_m": number | null,
+  "corners_y": number | null,
+  "corners_m": number | null,
+  "offsides_y": number | null,
+  "offsides_m": number | null,
   "decided_by": "regular" | "extra_time" | "penalties" | "cancelled" | null,
   "events": [
     {

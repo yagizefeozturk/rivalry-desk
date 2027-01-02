@@ -35,6 +35,16 @@ type MatchRecord = {
   passes_m?: number | null
   lineup_y_url?: string | null
   lineup_m_url?: string | null
+  shots_y?: number | null
+  shots_m?: number | null
+  shots_on_y?: number | null
+  shots_on_m?: number | null
+  saves_y?: number | null
+  saves_m?: number | null
+  corners_y?: number | null
+  corners_m?: number | null
+  offsides_y?: number | null
+  offsides_m?: number | null
   winner: 'y' | 'm' | 'draw' | null
   decided_by: 'regular' | 'extra_time' | 'penalties' | 'cancelled' | null
   is_legacy: boolean
@@ -61,6 +71,16 @@ type MatchForm = {
   passes_m: string
   lineup_y_url: string
   lineup_m_url: string
+  shots_y: string
+  shots_m: string
+  shots_on_y: string
+  shots_on_m: string
+  saves_y: string
+  saves_m: string
+  corners_y: string
+  corners_m: string
+  offsides_y: string
+  offsides_m: string
   winner_override: '' | 'y' | 'm' | 'draw'
   decided_by: string
   note: string
@@ -220,7 +240,7 @@ const legacyMetricEvents: EventRecord[] = legacyEvents.map((event, index) => ({
 }))
 
 const emptyMatchForm = (nextNumber = 1): MatchForm => ({
-  season_year: '2027', match_number: String(nextNumber), title: '', match_date: '', score_y: '', score_m: '', passes_y: '', passes_m: '', lineup_y_url: '', lineup_m_url: '',
+  season_year: '2027', match_number: String(nextNumber), title: '', match_date: '', score_y: '', score_m: '', passes_y: '', passes_m: '', lineup_y_url: '', lineup_m_url: '', shots_y: '', shots_m: '', shots_on_y: '', shots_on_m: '', saves_y: '', saves_m: '', corners_y: '', corners_m: '', offsides_y: '', offsides_m: '',
   winner_override: '', decided_by: 'regular', note: '', is_spotlight: false,
 })
 
@@ -290,6 +310,8 @@ function App() {
   const [busy, setBusy] = useState(false)
   const [deleteTarget, setDeleteTarget] = useState<MatchRecord | null>(null)
   const [detailMatch, setDetailMatch] = useState<MatchRecord | null>(null)
+  const [detailTab, setDetailTab] = useState<'events' | 'stats' | 'standings'>('events')
+  useEffect(() => { if (modal === 'match-detail') setDetailTab('events') }, [modal, detailMatch?.id])
   const [archiveFilter, setArchiveFilter] = useState<'all' | 'y' | 'm' | 'note'>('all')
   const [statsQuery, setStatsQuery] = useState('')
   const [statsTeam, setStatsTeam] = useState<'all' | Team>('all')
@@ -501,7 +523,7 @@ function App() {
     const recordEvents = events.filter((event) => event.match_id === match.id)
     setMatchForm({
       id: match.id, season_year: String(match.season_year), match_number: String(match.match_number), title: match.title,
-      match_date: match.match_date, score_y: match.score_y == null ? '' : String(match.score_y), score_m: match.score_m == null ? '' : String(match.score_m), passes_y: match.passes_y == null ? '' : String(match.passes_y), passes_m: match.passes_m == null ? '' : String(match.passes_m), lineup_y_url: match.lineup_y_url ?? '', lineup_m_url: match.lineup_m_url ?? '',
+      match_date: match.match_date, score_y: match.score_y == null ? '' : String(match.score_y), score_m: match.score_m == null ? '' : String(match.score_m), passes_y: match.passes_y == null ? '' : String(match.passes_y), passes_m: match.passes_m == null ? '' : String(match.passes_m), lineup_y_url: match.lineup_y_url ?? '', lineup_m_url: match.lineup_m_url ?? '', shots_y: match.shots_y == null ? '' : String(match.shots_y), shots_m: match.shots_m == null ? '' : String(match.shots_m), shots_on_y: match.shots_on_y == null ? '' : String(match.shots_on_y), shots_on_m: match.shots_on_m == null ? '' : String(match.shots_on_m), saves_y: match.saves_y == null ? '' : String(match.saves_y), saves_m: match.saves_m == null ? '' : String(match.saves_m), corners_y: match.corners_y == null ? '' : String(match.corners_y), corners_m: match.corners_m == null ? '' : String(match.corners_m), offsides_y: match.offsides_y == null ? '' : String(match.offsides_y), offsides_m: match.offsides_m == null ? '' : String(match.offsides_m),
       winner_override: match.decided_by === 'penalties' && match.winner ? match.winner : '',
       decided_by: match.decided_by ?? 'regular', note: match.note ?? '', is_spotlight: match.is_spotlight, is_legacy: match.is_legacy,
     })
@@ -524,6 +546,7 @@ function App() {
       const scoreM = matchForm.score_m === '' ? null : Number(matchForm.score_m)
       const passesY = matchForm.passes_y === '' ? null : Math.max(0, Math.round(Number(matchForm.passes_y)))
       const passesM = matchForm.passes_m === '' ? null : Math.max(0, Math.round(Number(matchForm.passes_m)))
+      const optInt = (v: string) => v === '' ? null : Math.max(0, Math.round(Number(v)))
       const winner = matchForm.decided_by === 'cancelled'
         ? null
         : matchForm.decided_by === 'penalties' && matchForm.winner_override
@@ -533,7 +556,7 @@ function App() {
             : scoreY > scoreM ? 'y' : scoreM > scoreY ? 'm' : 'draw'
       const payload = {
         season_year: year, match_number: Number(matchForm.match_number), title: matchForm.title.trim(), match_date: matchForm.match_date,
-        score_y: scoreY, score_m: scoreM, passes_y: passesY, passes_m: passesM, lineup_y_url: matchForm.lineup_y_url.trim() || null, lineup_m_url: matchForm.lineup_m_url.trim() || null, winner, decided_by: matchForm.decided_by || null,
+        score_y: scoreY, score_m: scoreM, passes_y: passesY, passes_m: passesM, lineup_y_url: matchForm.lineup_y_url.trim() || null, lineup_m_url: matchForm.lineup_m_url.trim() || null, shots_y: optInt(matchForm.shots_y), shots_m: optInt(matchForm.shots_m), shots_on_y: optInt(matchForm.shots_on_y), shots_on_m: optInt(matchForm.shots_on_m), saves_y: optInt(matchForm.saves_y), saves_m: optInt(matchForm.saves_m), corners_y: optInt(matchForm.corners_y), corners_m: optInt(matchForm.corners_m), offsides_y: optInt(matchForm.offsides_y), offsides_m: optInt(matchForm.offsides_m), winner, decided_by: matchForm.decided_by || null,
         is_legacy: matchForm.is_legacy ?? false, is_spotlight: matchForm.is_spotlight, note: matchForm.note.trim() || null,
       }
       if (payload.is_spotlight) {
@@ -821,6 +844,16 @@ function App() {
         score_m: data?.score_m != null ? String(data.score_m) : prev.score_m,
         passes_y: data?.passes_y != null ? String(data.passes_y) : prev.passes_y,
         passes_m: data?.passes_m != null ? String(data.passes_m) : prev.passes_m,
+        shots_y: data?.shots_y != null ? String(data.shots_y) : prev.shots_y,
+        shots_m: data?.shots_m != null ? String(data.shots_m) : prev.shots_m,
+        shots_on_y: data?.shots_on_y != null ? String(data.shots_on_y) : prev.shots_on_y,
+        shots_on_m: data?.shots_on_m != null ? String(data.shots_on_m) : prev.shots_on_m,
+        saves_y: data?.saves_y != null ? String(data.saves_y) : prev.saves_y,
+        saves_m: data?.saves_m != null ? String(data.saves_m) : prev.saves_m,
+        corners_y: data?.corners_y != null ? String(data.corners_y) : prev.corners_y,
+        corners_m: data?.corners_m != null ? String(data.corners_m) : prev.corners_m,
+        offsides_y: data?.offsides_y != null ? String(data.offsides_y) : prev.offsides_y,
+        offsides_m: data?.offsides_m != null ? String(data.offsides_m) : prev.offsides_m,
         decided_by: data?.decided_by ? String(data.decided_by) : prev.decided_by,
       }))
       const scoreInfo = data?.score_y != null && data?.score_m != null ? `${data.score_y}-${data.score_m} skor` : ''
@@ -959,8 +992,8 @@ function App() {
               </motion.article>
             </div>
 
-            <motion.article className="spotlight-card" whileHover={{ y: -2 }}>
-              <div className="spotlight-head"><div className="spotlight-label"><span className="pulse-dot" /> SON FİNAL</div><span className="final-badge"><Flag size={12} /> 2026</span></div>
+            <motion.article className="spotlight-card" role="button" tabIndex={0} aria-label={`${spotlight.title} maç detaylarını aç`} onClick={() => { setDetailMatch(spotlight); setModal('match-detail') }} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setDetailMatch(spotlight); setModal('match-detail') } }} whileHover={{ y: -2 }}>
+              <div className="spotlight-head"><div className="spotlight-label"><span className="pulse-dot" /> SON FİNAL</div><span className="final-badge"><Flag size={12} /> {spotlight.season_year}</span></div>
               <div className="spotlight-body">
               <div className="spotlight-date"><CalendarDays size={15} /><span>{formatDate(spotlight.match_date).toLocaleUpperCase('tr-TR')}</span><strong>{spotlight.title.toLocaleUpperCase('tr-TR')}</strong></div>
                 <div className="spotlight-match">
@@ -972,7 +1005,7 @@ function App() {
                   </div>}
                 </div>
               </div>
-              <div className="spotlight-footer"><span><Shield size={14} /> {spotlightComplete ? '2026 sezonu' : 'Skor bekleniyor'}</span><span className="record-state"><span /> {spotlightComplete ? spotlightWinner : 'MAÇ SKORU BEKLENİYOR'}</span></div>
+              <div className="spotlight-footer"><span><Shield size={14} /> {spotlightComplete ? `${spotlight.season_year} sezonu · Detay için tıkla` : 'Skor bekleniyor'}</span><span className="record-state"><span /> {spotlightComplete ? spotlightWinner : 'MAÇ SKORU BEKLENİYOR'}</span></div>
             </motion.article>
           </motion.div>
           <div className="hero-index"><span>01</span><i /> 04 — ARENA</div>
@@ -1116,7 +1149,7 @@ function App() {
         {modal === 'auth' && <Modal onClose={() => setModal(null)} size="small"><div className="modal-eyebrow"><LockKeyhole size={14} /> YETKİLİ GİRİŞİ</div><h2 className="modal-title">GİRİŞ</h2>{supabase ? <form className="auth-form" onSubmit={signIn}><p className="modal-description">Yönetici veya haberci hesabınızla giriş yapın. Hesabınıza tanımlı rol, görebileceğiniz işlemleri belirler.</p><label>E-POSTA<input type="email" value={authEmail} onChange={(e) => setAuthEmail(e.target.value)} autoComplete="username" required /></label><label>ŞİFRE<input type="password" value={authPassword} onChange={(e) => setAuthPassword(e.target.value)} autoComplete="current-password" required /></label><button className="button-primary full-button" disabled={busy}>{busy ? 'GİRİŞ YAPILIYOR…' : 'GİRİŞ YAP'} <ArrowRight size={15} /></button></form> : <div className="offline-auth"><Cloud size={23} /><p>Arşiv herkese açık ve salt okunur durumda. Yazma işlemlerini açmak için <b>.env.local</b> dosyasına Supabase URL ve anon key değerlerini ekleyin.</p><span>BU EKRAN YALNIZCA YETKİLİ HESAPLARA AÇIKTIR</span></div>}</Modal>}
         {modal === 'season-2025' && <Modal onClose={() => setModal(null)}><div className="modal-eyebrow gold"><Trophy size={14} /> 2025 SEZONU</div><h2 className="modal-title">2025 MAÇLARI</h2><div className="modal-champion-strip"><span>ŞAMPİYON</span><b>muratspsp</b><small>GOL FARKI ÜSTÜNLÜĞÜ İLE</small><strong>16 <i>—</i> 24</strong></div><div className="archive-filter-row" role="group" aria-label="2025 maç filtresi">{([['all', 'Tümü'], ['y', 'cekirgeyagiz'], ['m', 'muratspsp'], ['note', 'Özel Not']] as const).map(([key, label]) => <button key={key} type="button" className={archiveFilter === key ? 'active' : ''} onClick={() => setArchiveFilter(key)}>{label}</button>)}</div><div className="archive-list-head"><span>SEZON ARŞİVİ</span><span>{filteredArchive.length} / {archiveMatches.length} KARŞILAŞMA</span></div><div className="archive-list">{filteredArchive.length ? filteredArchive.map((match) => <ArchiveRow key={match.id} match={match} />) : <div className="metric-empty"><span>Bu filtreye uygun 2025 maçı yok.</span></div>}</div><div className="modal-footnote"><Shield size={14} /> 2025 sezonunun final sonuçları.</div></Modal>}
         {modal === 'season-2026' && <Modal onClose={() => setModal(null)} size="wide"><div className="modal-eyebrow gold"><Trophy size={14} /> 2026 SEZONU</div><h2 className="modal-title">2026 MAÇLARI</h2><div className="year-summary-hero"><span className="summary-season">SEZON ŞAMPİYONU</span><div className="summary-champ">muratspsp <Trophy size={22} /></div><span className="summary-divider" /><p>Bazı maçların skoru ve gol detayları henüz kayıtlı değil.</p></div><div className="archive-list-head"><span>2026 MAÇLARI</span><span>{season2026Matches.filter((match) => match.score_y !== null && match.score_m !== null).length} / {season2026Matches.length} TAMAMLANDI</span></div><div className="archive-list">{season2026Matches.map((match) => <ArchiveRow key={match.id} match={match} onOpen={() => { setDetailMatch(match); setModal('match-detail') }} />)}</div><div className="modal-footnote"><Database size={14} /> Detayı olan maçlara tıklayıp gol akışını açabilirsin.</div></Modal>}
-        {modal === 'match-detail' && detailMatch && <Modal onClose={() => setModal(null)} size="normal"><div className="modal-eyebrow gold"><Clock3 size={14} /> MAÇ AKIŞI · {detailMatch.season_year}</div><h2 className="modal-title">{detailMatch.title}</h2><div className="modal-champion-strip"><span>{formatDate(detailMatch.match_date)}</span><b><span className="y-text">{detailMatch.score_y ?? '—'}</span> <i>:</i> <span className="m-text">{detailMatch.score_m ?? '—'}</span></b><small>{detailMatch.winner === 'y' ? 'cekirgeyagiz galibiyeti' : detailMatch.winner === 'm' ? 'muratspsp galibiyeti' : detailMatch.winner === 'draw' ? 'Beraberlik' : 'Skor bekleniyor'}</small>{detailMatch.note && <strong>{detailMatch.note}</strong>}</div>{(() => { const p = calcPossession(detailMatch.passes_y, detailMatch.passes_m); return p ? <div className="possession-card possession-inline"><div className="possession-head"><span>TOPA SAHİP OLMA</span></div><div className="possession-values"><span className="y-text"><b>%{p.y}</b><small>cekirgeyagiz</small></span><span className="m-text"><b>%{p.m}</b><small>muratspsp</small></span></div><div className="possession-bar" aria-label={`Topa sahip olma cekirgeyagiz yüzde ${p.y}, muratspsp yüzde ${p.m}`}><div className="possession-fill-y" style={{ width: `${p.y}%` }} /><div className="possession-fill-m" style={{ width: `${p.m}%` }} /></div></div> : null })()}{(detailMatch.lineup_y_url || detailMatch.lineup_m_url) && <div className="match-lineups"><div className="match-lineups-head">MAÇ ÖNCESİ İLK 11</div><div className="match-lineups-grid">{detailMatch.lineup_y_url && <a className="match-lineup-card" href={detailMatch.lineup_y_url} target="_blank" rel="noreferrer"><span className="y-text">cekirgeyagiz</span><img src={detailMatch.lineup_y_url} alt={`${detailMatch.title} cekirgeyagiz ilk 11`} /></a>}{detailMatch.lineup_m_url && <a className="match-lineup-card" href={detailMatch.lineup_m_url} target="_blank" rel="noreferrer"><span className="m-text">muratspsp</span><img src={detailMatch.lineup_m_url} alt={`${detailMatch.title} muratspsp ilk 11`} /></a>}</div></div>}<div className="event-timeline">{detailEvents.length ? detailEvents.map((event) => <div className="timeline-item" key={event.id}><span className="timeline-minute">{event.minute_raw}</span><span className={`timeline-dot ${event.team}`} /><span className="timeline-type">{eventLabels[event.event_type]}</span><b>{event.player_name}</b>{event.assist_name && <span className="timeline-assist">Asist: {event.assist_name}</span>}{event.note && <span className="timeline-note">{event.note}</span>}</div>) : <div className="timeline-empty"><Clock3 size={17} /> Bu maç için dakika bazlı olay kaydı girilmemiş.</div>}</div></Modal>}
+        {modal === 'match-detail' && detailMatch && <Modal onClose={() => setModal(null)} size="normal"><div className="modal-eyebrow gold"><Clock3 size={14} /> MAÇ MERKEZİ · {detailMatch.season_year}</div><h2 className="modal-title">{detailMatch.title}</h2><div className="modal-champion-strip"><span>{formatDate(detailMatch.match_date)}</span><b><span className="y-text">{detailMatch.score_y ?? '—'}</span> <i>:</i> <span className="m-text">{detailMatch.score_m ?? '—'}</span></b><small>{detailMatch.winner === 'y' ? 'cekirgeyagiz galibiyeti' : detailMatch.winner === 'm' ? 'muratspsp galibiyeti' : detailMatch.winner === 'draw' ? 'Beraberlik' : 'Skor bekleniyor'}</small>{detailMatch.note && <strong>{detailMatch.note}</strong>}</div><div className="md-tabs" role="tablist" aria-label="Maç detay sekmeleri"><button type="button" role="tab" aria-selected={detailTab === 'events'} className={detailTab === 'events' ? 'active' : ''} onClick={() => setDetailTab('events')}>Olaylar</button><button type="button" role="tab" aria-selected={detailTab === 'stats'} className={detailTab === 'stats' ? 'active' : ''} onClick={() => setDetailTab('stats')}>İstatistikler</button><button type="button" role="tab" aria-selected={detailTab === 'standings'} className={detailTab === 'standings' ? 'active' : ''} onClick={() => setDetailTab('standings')}>Puan Durumu</button></div><MatchDetailTabs match={detailMatch} tab={detailTab} events={detailEvents} seasonMatches={allFinals.filter((m) => m.season_year === detailMatch.season_year)} /></Modal>}
         {modal === 'lightbox' && <Modal onClose={() => setModal(null)} size="lightbox"><div className="lightbox-header"><div><span className={`squad-team-label ${selectedSquad.team_key === 'y' ? 'y-text' : 'm-text'}`}>{selectedSquad.display_name}</span><b>{selectedSquad.formation} <i>·</i> {selectedSquad.playstyle}</b></div><button className="close-button" onClick={() => setModal(null)} aria-label="Kapat"><X size={19} /></button></div><img className="lightbox-image" src={squadImage(selectedSquad)} alt={`${selectedSquad.display_name} kadro büyük görünüm`} /></Modal>}
         {modal === 'squad' && <Modal onClose={() => setModal(null)} size="small"><div className="modal-eyebrow"><Flag size={14} /> KADRO AYARLARI</div><h2 className="modal-title">KADRO DÜZENLE</h2><form className="auth-form" onSubmit={saveSquad}><label>TAKIM<input value={squadDraft.display_name} onChange={(e) => setSquadDraft({ ...squadDraft, display_name: e.target.value })} required /></label><div className="form-two"><label>DİZİLİŞ<input value={squadDraft.formation} onChange={(e) => setSquadDraft({ ...squadDraft, formation: e.target.value })} required /></label><label>OYUN PLANI<input value={squadDraft.playstyle} onChange={(e) => setSquadDraft({ ...squadDraft, playstyle: e.target.value })} required /></label></div><label>GÖRSEL URL<input value={squadDraft.image_url} onChange={(e) => setSquadDraft({ ...squadDraft, image_url: e.target.value })} /></label><label className="upload-control"><span><Upload size={15} /> Supabase Storage’dan görsel yükle</span><input type="file" accept="image/*" onChange={(e) => void uploadSquadImage(e.target.files?.[0])} /></label><button className="button-primary full-button" disabled={busy}>KADROYU KAYDET <Check size={15} /></button></form></Modal>}
         {modal === 'match' && <Modal onClose={() => setModal(null)} size="wide"><div className="match-modal-header"><div><div className="modal-eyebrow"><Goal size={14} /> MAÇ GİRİŞİ</div><h2 className="modal-title">{matchForm.id ? 'MAÇ DÜZENLE' : 'YENİ MAÇ'}</h2></div><button className="close-button" onClick={() => setModal(null)} aria-label="Kapat"><X size={19} /></button></div><form onSubmit={(e) => void saveMatch(e)} className="match-editor-form">
@@ -1130,6 +1163,16 @@ function App() {
           </div>
           <div className="editor-section-label"><span>01</span> MAÇ BİLGİSİ <i /></div>
           <div className="editor-grid"><label>FİNAL SEÇ<select value={upcoming2027Finals.some((f) => f.title === matchForm.title) ? matchForm.title : '__custom__'} onChange={(e) => { const val = e.target.value; if (val === '__custom__') { setMatchForm({ ...matchForm, id: undefined, title: '' }); setEventDrafts([]); return } const picked = upcoming2027Finals.find((f) => f.title === val); if (!picked) return; const existing = dbMatches.find((m) => m.season_year === 2027 && (m.title.toLocaleLowerCase('tr-TR').trim() === picked.title.toLocaleLowerCase('tr-TR').trim() || m.match_date.slice(0, 10) === picked.match_date)); if (existing) { openEditMatch(existing); notify('Bu final zaten kayıtlı, düzenleme açıldı.'); return } setMatchForm({ ...matchForm, id: undefined, season_year: '2027', match_number: String(picked.match_number), title: picked.title, match_date: picked.match_date }); setEventDrafts([]) }}>{upcoming2027Finals.map((f) => { const exists = dbMatches.some((m) => m.season_year === 2027 && (m.title.toLocaleLowerCase('tr-TR').trim() === f.title.toLocaleLowerCase('tr-TR').trim() || m.match_date.slice(0, 10) === f.match_date)); return <option key={f.id} value={f.title}>{String(f.match_number).padStart(2, '0')} · {f.title}{exists ? ' (kayıtlı)' : ''}</option> })}<option value="__custom__">Özel / başka final…</option></select></label>{!upcoming2027Finals.some((f) => f.title === matchForm.title) && <label>ÖZEL FİNAL ADI<input value={matchForm.title} onChange={(e) => setMatchForm({ ...matchForm, title: e.target.value })} placeholder="Final adı" required /></label>}<label>TARİH<input type="date" value={matchForm.match_date} onChange={(e) => setMatchForm({ ...matchForm, match_date: e.target.value })} required /></label><label>SEZON<input type="number" min="2025" max="2100" value={matchForm.season_year} onChange={(e) => setMatchForm({ ...matchForm, season_year: e.target.value })} required /></label><label>MAÇ NO<input type="number" min="1" value={matchForm.match_number} onChange={(e) => setMatchForm({ ...matchForm, match_number: e.target.value })} required /></label><label>CEKİRGEYAGIZ<input type="number" min="0" value={matchForm.score_y} onChange={(e) => setMatchForm({ ...matchForm, score_y: e.target.value })} placeholder="—" /></label><label>MURATSPSP<input type="number" min="0" value={matchForm.score_m} onChange={(e) => setMatchForm({ ...matchForm, score_m: e.target.value })} placeholder="—" /></label><label>CEKİRGEYAGIZ PAS<input type="number" min="0" value={matchForm.passes_y} onChange={(e) => setMatchForm({ ...matchForm, passes_y: e.target.value })} placeholder="İsteğe bağlı" /></label><label>MURATSPSP PAS<input type="number" min="0" value={matchForm.passes_m} onChange={(e) => setMatchForm({ ...matchForm, passes_m: e.target.value })} placeholder="İsteğe bağlı" /></label><label>KARAR TÜRÜ<select value={matchForm.decided_by} onChange={(e) => setMatchForm({ ...matchForm, decided_by: e.target.value })}><option value="regular">Normal süre</option><option value="extra_time">Uzatma</option><option value="penalties">Penaltılar</option><option value="cancelled">Maç kapandı / iptal</option></select></label>{matchForm.decided_by === 'penalties' && <label>PENALTI KAZANANI<select value={matchForm.winner_override} onChange={(e) => setMatchForm({ ...matchForm, winner_override: e.target.value as '' | 'y' | 'm' | 'draw' })}><option value="">Skora göre otomatik</option><option value="y">cekirgeyagiz</option><option value="m">muratspsp</option></select></label>}<label>NOT<input value={matchForm.note} onChange={(e) => setMatchForm({ ...matchForm, note: e.target.value })} placeholder="İsteğe bağlı" /></label></div>
+          <div className="match-stats-editor">
+            <div className="match-stats-editor-head">MAÇ İSTATİSTİKLERİ (İSTEĞE BAĞLI)</div>
+            <div className="match-stats-editor-grid">
+              <div className="stat-pair-row"><span>Şutlar</span><input type="number" min="0" placeholder="Y" value={matchForm.shots_y} onChange={(e) => setMatchForm({ ...matchForm, shots_y: e.target.value })} /><input type="number" min="0" placeholder="M" value={matchForm.shots_m} onChange={(e) => setMatchForm({ ...matchForm, shots_m: e.target.value })} /></div>
+              <div className="stat-pair-row"><span>İsabetli Şutlar</span><input type="number" min="0" placeholder="Y" value={matchForm.shots_on_y} onChange={(e) => setMatchForm({ ...matchForm, shots_on_y: e.target.value })} /><input type="number" min="0" placeholder="M" value={matchForm.shots_on_m} onChange={(e) => setMatchForm({ ...matchForm, shots_on_m: e.target.value })} /></div>
+              <div className="stat-pair-row"><span>Kaleci Kurtarışı</span><input type="number" min="0" placeholder="Y" value={matchForm.saves_y} onChange={(e) => setMatchForm({ ...matchForm, saves_y: e.target.value })} /><input type="number" min="0" placeholder="M" value={matchForm.saves_m} onChange={(e) => setMatchForm({ ...matchForm, saves_m: e.target.value })} /></div>
+              <div className="stat-pair-row"><span>Korner</span><input type="number" min="0" placeholder="Y" value={matchForm.corners_y} onChange={(e) => setMatchForm({ ...matchForm, corners_y: e.target.value })} /><input type="number" min="0" placeholder="M" value={matchForm.corners_m} onChange={(e) => setMatchForm({ ...matchForm, corners_m: e.target.value })} /></div>
+              <div className="stat-pair-row"><span>Ofsayt</span><input type="number" min="0" placeholder="Y" value={matchForm.offsides_y} onChange={(e) => setMatchForm({ ...matchForm, offsides_y: e.target.value })} /><input type="number" min="0" placeholder="M" value={matchForm.offsides_m} onChange={(e) => setMatchForm({ ...matchForm, offsides_m: e.target.value })} /></div>
+            </div>
+          </div>
           {(() => { const py = matchForm.passes_y === '' ? null : Number(matchForm.passes_y); const pm = matchForm.passes_m === '' ? null : Number(matchForm.passes_m); const preview = calcPossession(py, pm); return preview ? <div className="possession-preview"><span>TOPA SAHİP OLMA ÖNİZLEME</span><b><em className="y-text">%{preview.y} cekirgeyagiz</em> — <em className="m-text">%{preview.m} muratspsp</em></b></div> : null })()}
           <label className="spotlight-check"><input type="checkbox" checked={matchForm.is_spotlight} onChange={(e) => setMatchForm({ ...matchForm, is_spotlight: e.target.checked })} /><span><b>Vitrin maçı</b><small>Arena bölümündeki tek maç kartı olarak göster.</small></span></label>
           <div className="editor-section-label"><span>02</span> İLK 11 KADROLARI (İSTEĞE BAĞLI) <i /></div>
@@ -1313,6 +1356,135 @@ function UpcomingFinalsPage({ matches2027, onOpenMatch }: { matches2027: MatchRe
         <span className="footnote-star">✳</span> Ramazan Bayramı (9–11 Mart) ve Kurban Bayramı (16–19 Mayıs) tarihleri 2027 Diyanet takvimine göre güncellendi. Yönetimden skor girildikçe finaller otomatik olarak “Oynandı” durumuna geçer.
       </div>
     </section>
+  )
+}
+
+
+function MatchDetailTabs({ match, tab, events, seasonMatches }: { match: MatchRecord; tab: 'events' | 'stats' | 'standings'; events: EventRecord[]; seasonMatches: MatchRecord[] }) {
+  if (tab === 'events') {
+    return (
+      <div className="md-tab-panel">
+        {(match.lineup_y_url || match.lineup_m_url) && (
+          <div className="match-lineups">
+            <div className="match-lineups-head">MAÇ ÖNCESİ İLK 11</div>
+            <div className="match-lineups-grid">
+              {match.lineup_y_url && <a className="match-lineup-card" href={match.lineup_y_url} target="_blank" rel="noreferrer"><span className="y-text">cekirgeyagiz</span><img src={match.lineup_y_url} alt={`${match.title} cekirgeyagiz ilk 11`} /></a>}
+              {match.lineup_m_url && <a className="match-lineup-card" href={match.lineup_m_url} target="_blank" rel="noreferrer"><span className="m-text">muratspsp</span><img src={match.lineup_m_url} alt={`${match.title} muratspsp ilk 11`} /></a>}
+            </div>
+          </div>
+        )}
+        <div className="event-timeline">
+          {events.length ? events.map((event) => (
+            <div className="timeline-item" key={event.id}>
+              <span className="timeline-minute">{event.minute_raw}</span>
+              <span className={`timeline-dot ${event.team}`} />
+              <span className="timeline-type">{eventLabels[event.event_type]}</span>
+              <b>{event.player_name}</b>
+              {event.assist_name && <span className="timeline-assist">Asist: {event.assist_name}</span>}
+              {event.note && <span className="timeline-note">{event.note}</span>}
+            </div>
+          )) : <div className="timeline-empty"><Clock3 size={17} /> Bu maç için dakika bazlı olay kaydı girilmemiş.</div>}
+        </div>
+      </div>
+    )
+  }
+
+  if (tab === 'stats') {
+    const poss = calcPossession(match.passes_y, match.passes_m)
+    const rows: Array<{ label: string; y: number; m: number }> = []
+    if (match.shots_y != null && match.shots_m != null) rows.push({ label: 'Şutlar', y: match.shots_y, m: match.shots_m })
+    if (match.shots_on_y != null && match.shots_on_m != null) rows.push({ label: 'İsabetli Şutlar', y: match.shots_on_y, m: match.shots_on_m })
+    if (match.saves_y != null && match.saves_m != null) rows.push({ label: 'Kaleci Kurtarışı', y: match.saves_y, m: match.saves_m })
+    if (match.corners_y != null && match.corners_m != null) rows.push({ label: 'Korner', y: match.corners_y, m: match.corners_m })
+    if (match.offsides_y != null && match.offsides_m != null) rows.push({ label: 'Ofsayt', y: match.offsides_y, m: match.offsides_m })
+
+    if (!poss && rows.length === 0) {
+      return <div className="timeline-empty"><BarChart3 size={17} /> Bu maç için henüz istatistik girilmemiş.</div>
+    }
+
+    return (
+      <div className="md-tab-panel md-stats-panel">
+        {poss && (
+          <div className="possession-card possession-inline">
+            <div className="possession-head"><span>TOPA SAHİP OLMA</span></div>
+            <div className="possession-values">
+              <span className="y-text"><b>%{poss.y}</b><small>cekirgeyagiz</small></span>
+              <span className="m-text"><b>%{poss.m}</b><small>muratspsp</small></span>
+            </div>
+            <div className="possession-bar">
+              <div className="possession-fill-y" style={{ width: `${poss.y}%` }} />
+              <div className="possession-fill-m" style={{ width: `${poss.m}%` }} />
+            </div>
+          </div>
+        )}
+        {rows.length > 0 && (
+          <div className="sofa-stats-list">
+            {rows.map((row) => {
+              const total = row.y + row.m
+              const pctY = total > 0 ? Math.round((row.y / total) * 100) : 50
+              const pctM = total > 0 ? 100 - pctY : 50
+              return (
+                <div className="sofa-stat-row" key={row.label}>
+                  <div className="sofa-stat-vals">
+                    <b className="y-text">{row.y}</b>
+                    <span>{row.label}</span>
+                    <b className="m-text">{row.m}</b>
+                  </div>
+                  <div className="sofa-stat-track">
+                    <div className="sofa-bar-left"><i style={{ width: `${pctY}%` }} /></div>
+                    <div className="sofa-bar-right"><i style={{ width: `${pctM}%` }} /></div>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        )}
+      </div>
+    )
+  }
+
+  // Standings tab (calculated live from completed matches of match.season_year)
+  const played = seasonMatches.filter((m) => m.score_y != null && m.score_m != null && m.decided_by !== 'cancelled')
+  const rowY = { team: 'cekirgeyagiz', key: 'y', p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 }
+  const rowM = { team: 'muratspsp', key: 'm', p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 }
+  for (const m of played) {
+    const sy = m.score_y ?? 0
+    const sm = m.score_m ?? 0
+    rowY.p += 1; rowM.p += 1
+    rowY.gf += sy; rowY.ga += sm
+    rowM.gf += sm; rowM.ga += sy
+    const winner = m.winner ?? (sy > sm ? 'y' : sm > sy ? 'm' : 'draw')
+    if (winner === 'y') { rowY.w += 1; rowY.pts += 3; rowM.l += 1 }
+    else if (winner === 'm') { rowM.w += 1; rowM.pts += 3; rowY.l += 1 }
+    else { rowY.d += 1; rowM.d += 1; rowY.pts += 1; rowM.pts += 1 }
+  }
+  const table = [rowY, rowM].sort((a, b) => b.pts - a.pts || (b.gf - b.ga) - (a.gf - a.ga) || b.gf - a.gf)
+
+  return (
+    <div className="md-tab-panel">
+      <div className="standings-wrap">
+        <div className="standings-head">{match.season_year} SEZONU PUAN DURUMU · {played.length} MAÇ</div>
+        <table className="standings-table">
+          <thead>
+            <tr><th>#</th><th>TAKIM</th><th>O</th><th>G</th><th>B</th><th>M</th><th>AV</th><th>P</th></tr>
+          </thead>
+          <tbody>
+            {table.map((r, idx) => (
+              <tr key={r.key}>
+                <td className="mono">{idx + 1}</td>
+                <td className={r.key === 'y' ? 'y-text standings-team' : 'm-text standings-team'}>{r.team}</td>
+                <td className="mono">{r.p}</td>
+                <td className="mono">{r.w}</td>
+                <td className="mono">{r.d}</td>
+                <td className="mono">{r.l}</td>
+                <td className="mono">{r.gf - r.ga >= 0 ? `+${r.gf - r.ga}` : r.gf - r.ga}</td>
+                <td className="mono standings-pts">{r.pts}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
   )
 }
 
